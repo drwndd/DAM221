@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo, useCallback } from "react";
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {View, Text, Modal, TextInput, Pressable, StyleSheet, StaturBar, FlatList} from  'react-native';
 import BottomSheet, { BottomSheetView} from '@gorhom/bottom-sheet';
-
+ 
 export default function ModalScreen(){
 
   const [modalVisible, setModalVisible] = useState(false);
