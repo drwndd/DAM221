@@ -1,43 +1,79 @@
 
 import React, { useState } from 'react';
-import { SafeAreaView,View,Text,StyleSheet,Pressable,Modal,} from 'react-native';
+
+import {
+  SafeAreaView,
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Modal,
+  Alert
+} from 'react-native';
+
 import { useLocalSearchParams, router } from 'expo-router';
 
+import { borrarUsuario } from '../services/usuariosService';
 
 export default function DetalleUsuarioScreen() {
 
-  const {id, nombre, edad} = useLocalSearchParams();
+  const { id, nombre, edad } = useLocalSearchParams();
 
-  const actualizarUsuario= () => {
-    router.push({
-      pathname: '/actualiza',
-      params:{id:id,nombre:nombre,edad:edad}
-    })
-  }; 
-
-
-
-
-   // Estado para mostrar u ocultar el modal
   const [modalVisible, setModalVisible] = useState(false);
 
+  const actualizarUsuario = () => {
 
-  // Confirmar la eliminación
-  const confirmarEliminacion = () => {
-    console.log('Eliminar usuario:', id);
-    setModalVisible(false);
+    router.push({
+      pathname: '/actualiza',
+      params: {
+        id: String(id),
+        nombre: String(nombre),
+        edad: String(edad)
+      }
+    });
+
   };
 
+  const confirmarEliminacion = async () => {
+
+    try {
+
+      await borrarUsuario(id);
+
+      setModalVisible(false);
+
+      Alert.alert(
+        'Éxito',
+        'Usuario eliminado correctamente',
+        [
+          {
+            text: 'Aceptar',
+            onPress: () => router.replace('/consulta')
+          }
+        ]
+      );
+
+    } catch (error) {
+
+      Alert.alert(
+        'Error',
+        'No se pudo eliminar el usuario'
+      );
+
+      console.log(error);
+
+    }
+
+  };
 
   return (
+
     <SafeAreaView style={styles.container}>
 
       <Text style={styles.titulo}>
         Detalles del Usuario
       </Text>
 
-
-      {/* TARJETA */}
       <View style={styles.card}>
 
         <Text style={styles.label}>
@@ -48,9 +84,7 @@ export default function DetalleUsuarioScreen() {
           {nombre}
         </Text>
 
-
         <View style={styles.linea} />
-
 
         <Text style={styles.label}>
           Edad
@@ -60,13 +94,10 @@ export default function DetalleUsuarioScreen() {
           {edad} años
         </Text>
 
-
         <View style={styles.linea} />
 
-        {/* BOTONES */}
         <View style={styles.contenedorBotones}>
 
-          {/* BOTÓN ACTUALIZAR */}
           <Pressable
             style={styles.botonActualizar}
             onPress={actualizarUsuario}
@@ -76,8 +107,6 @@ export default function DetalleUsuarioScreen() {
             </Text>
           </Pressable>
 
-
-          {/* BOTÓN ELIMINAR */}
           <Pressable
             style={styles.botonEliminar}
             onPress={() => setModalVisible(true)}
@@ -91,8 +120,6 @@ export default function DetalleUsuarioScreen() {
 
       </View>
 
-
-      {/* MODAL DE CONFIRMACIÓN */}
       <Modal
         visible={modalVisible}
         transparent={true}
@@ -100,10 +127,8 @@ export default function DetalleUsuarioScreen() {
         onRequestClose={() => setModalVisible(false)}
       >
 
-        {/* FONDO OSCURO */}
         <View style={styles.modalFondo}>
 
-          {/* CONTENIDO DEL MODAL */}
           <View style={styles.modalContenido}>
 
             <Text style={styles.modalTitulo}>
@@ -114,11 +139,8 @@ export default function DetalleUsuarioScreen() {
               ¿Estás seguro de que deseas eliminar al usuario {nombre}?
             </Text>
 
-
-            {/* BOTONES DEL MODAL */}
             <View style={styles.modalBotones}>
 
-              {/* CANCELAR */}
               <Pressable
                 style={styles.botonCancelar}
                 onPress={() => setModalVisible(false)}
@@ -128,8 +150,6 @@ export default function DetalleUsuarioScreen() {
                 </Text>
               </Pressable>
 
-
-              {/* CONFIRMAR ELIMINACIÓN */}
               <Pressable
                 style={styles.botonConfirmar}
                 onPress={confirmarEliminacion}
@@ -148,9 +168,10 @@ export default function DetalleUsuarioScreen() {
       </Modal>
 
     </SafeAreaView>
-  );
-}
 
+  );
+
+}
 
 const styles = StyleSheet.create({
 
@@ -173,7 +194,6 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 25,
     elevation: 5,
-
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 5,
@@ -200,9 +220,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
     marginVertical: 18,
   },
-
-
-  // BOTONES DE LA TARJETA
 
   contenedorBotones: {
     marginTop: 25,
@@ -237,9 +254,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
   },
-
-
-  // ESTILOS DEL MODAL
 
   modalFondo: {
     flex: 1,

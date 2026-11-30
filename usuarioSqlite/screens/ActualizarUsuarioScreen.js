@@ -1,23 +1,61 @@
-import React, { useState } from 'react';
-import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,} from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
+import React, { useState } from 'react';
+
+import {
+  SafeAreaView,
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  StyleSheet,
+  Alert
+} from 'react-native';
+
+import { useLocalSearchParams, router } from 'expo-router';
+
+import { modificarUsuario } from '../services/usuariosService';
 
 export default function ActualizarUsuarioScreen() {
 
   const params = useLocalSearchParams();
-  
-  const[nombre, setNombre] = useState(params.nombre);
-  const[edad, setEdad] = useState(params.edad);
 
-  const actualizarUsuario=()=>{}
+  const [nombre, setNombre] = useState(String(params.nombre ?? ''));
+  const [edad, setEdad] = useState(String(params.edad ?? ''));
 
+  const actualizarUsuario = async () => {
 
+    try {
 
+      await modificarUsuario(
+        params.id,
+        nombre,
+        edad
+      );
 
+      Alert.alert(
+        'Éxito',
+        'Usuario actualizado correctamente',
+        [
+          {
+            text: 'Aceptar',
+            onPress: () => router.replace('/consulta')
+          }
+        ]
+      );
 
+    } catch (error) {
+
+      Alert.alert(
+        'Error',
+        error.message
+      );
+
+    }
+
+  };
 
   return (
+
     <SafeAreaView style={styles.container}>
 
       <Text style={styles.titulo}>
@@ -61,7 +99,9 @@ export default function ActualizarUsuarioScreen() {
       </View>
 
     </SafeAreaView>
+
   );
+
 }
 
 const styles = StyleSheet.create({

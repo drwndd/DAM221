@@ -1,27 +1,84 @@
-import React from 'react';
-import {SafeAreaView,View,Text,FlatList,StyleSheet,Pressable} from 'react-native';
-import {router} from 'expo-router';
+
+import React, { useState, useCallback } from 'react';
+
+import {
+  SafeAreaView,
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  Pressable,
+  ActivityIndicator
+} from 'react-native';
+
+import { router, useFocusEffect } from 'expo-router';
+
+import { listarUsuarios } from '../services/usuariosService';
 
 export default function ConsultaUsuariosScreen() {
 
-  const usuarios = [
-    { id: '1', nombre: 'Isay Guerra', edad: 22 },
-    { id: '2', nombre: 'Ana López', edad: 19 },
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargando, setCargando] = useState(true);
 
-  ];
+  const cargarUsuarios = async () => {
+
+    try {
+
+      setCargando(true);
+
+      const datos = await listarUsuarios();
+
+      setUsuarios(datos);
+
+    } catch (error) {
+
+      console.log('Error al consultar usuarios:', error);
+
+    } finally {
+
+      setCargando(false);
+
+    }
+
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      cargarUsuarios();
+    }, [])
+  );
 
   const renderTarjeta = ({ item }) => (
 
-  
+    <Pressable
+      onPress={() =>
+        router.push({
+          pathname: '/detalle',
+          params: {
+            id: String(item.id),
+            nombre: item.nombre,
+            edad: String(item.edad)
+          }
+        })
+      }
+    >
 
-    <Pressable onPress={()=>router.push({pathname:'/detalle', params:{id:item.id,nombre:item.nombre,edad:item.edad}})}>
-    <View style={styles.card}>
-      <Text style={styles.nombre}>{item.nombre}</Text>
-      <View style={styles.linea}></View>
-      <Text style={styles.info}> Edad: {item.edad} años </Text>
-    </View>
+      <View style={styles.card}>
+
+        <Text style={styles.nombre}>
+          {item.nombre}
+        </Text>
+
+        <View style={styles.linea} />
+
+        <Text style={styles.info}>
+          Edad: {item.edad} años
+        </Text>
+
+      </View>
 
     </Pressable>
+
   );
 
   return (
@@ -32,17 +89,34 @@ export default function ConsultaUsuariosScreen() {
         Lista de Usuarios
       </Text>
 
-      <FlatList
-        data={usuarios}
-        keyExtractor={(item) => item.id}
-        renderItem={renderTarjeta}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
-      />
+      {cargando ? (
+
+        <ActivityIndicator
+          size="large"
+          color="#2563EB"
+        />
+
+      ) : (
+
+        <FlatList
+          data={usuarios}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={renderTarjeta}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          ListEmptyComponent={
+            <Text style={styles.vacio}>
+              No hay usuarios registrados
+            </Text>
+          }
+        />
+
+      )}
 
     </SafeAreaView>
+
   );
-  
+
 }
 
 const styles = StyleSheet.create({
@@ -67,7 +141,6 @@ const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 15,
     elevation: 4,
-
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 5,
@@ -92,6 +165,13 @@ const styles = StyleSheet.create({
   info: {
     fontSize: 16,
     color: '#4B5563',
+  },
+
+  vacio: {
+    textAlign: 'center',
+    marginTop: 30,
+    fontSize: 16,
+    color: '#6B7280',
   },
 
 });
